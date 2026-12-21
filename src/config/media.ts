@@ -13,9 +13,6 @@ import { mediaPath } from '../lib/media';
 
 const asset = (path: string) => mediaPath(`media/${path}`);
 
-const storyPlaceholder = (index: number) =>
-  asset(`placeholders/story-chapter-0${index}.svg`);
-
 export const PLACEHOLDER_PATHS = {
   storyPhotos: 'public/media/photos/story/',
   birthdayPortrait: 'public/media/photos/birthday/',
@@ -29,13 +26,13 @@ export const PLACEHOLDER_PATHS = {
 export const MEDIA = {
   photos: {
     story: {
-      ch01: storyPlaceholder(1),
-      ch02: storyPlaceholder(2),
-      ch03: storyPlaceholder(3),
-      ch04: storyPlaceholder(4),
-      ch05: storyPlaceholder(5),
-      ch06: storyPlaceholder(6),
-      ch07: storyPlaceholder(7),
+      ch01: asset('photos/story/chapter-01.jpg'),
+      ch02: asset('photos/story/chapter-02.jpg'),
+      ch03: asset('photos/story/chapter-03.jpg'),
+      ch04: asset('photos/story/chapter-04.jpg'),
+      ch05: asset('photos/story/chapter-05.jpg'),
+      ch06: asset('photos/story/chapter-06.jpg'),
+      ch07: asset('photos/story/chapter-07.jpg'),
     },
     birthday: {
       portrait: asset('placeholders/birthday-portrait.svg'),
