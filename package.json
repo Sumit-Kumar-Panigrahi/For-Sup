@@ -1,0 +1,35 @@
+{
+  "name": "sup-birthday-experience",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "description": "A premium cinematic birthday experience — seven Hindi chapters, a 3D celebration, a private collection, and a final personal video.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -b --pretty",
+    "media:audio": "python scripts/generate-audio.py",
+    "media:narration": "python scripts/generate-narration.py"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "framer-motion": "^12.43.0",
+    "gsap": "^3.15.1",
+    "lucide-react": "^0.487.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.174.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-react": "^4.7.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

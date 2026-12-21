@@ -1,0 +1,126 @@
+import { mediaPath } from '../lib/media';
+
+/**
+ * Central Media Manifest
+ * -----------------------------------------------------------
+ * Every photograph, poster, video and audio path in the experience is listed
+ * here. To use real media, drop the file into the matching folder under
+ * /public/media/ and change the single path below. No component edits needed.
+ *
+ * Placeholders are original, clearly-labelled SVGs from
+ * scripts/generate-placeholders.py. No stock photographs are used.
+ */
+
+const asset = (path: string) => mediaPath(`media/${path}`);
+
+const storyPlaceholder = (index: number) =>
+  asset(`placeholders/story-chapter-0${index}.svg`);
+
+export const PLACEHOLDER_PATHS = {
+  storyPhotos: 'public/media/photos/story/',
+  birthdayPortrait: 'public/media/photos/birthday/',
+  collectionPhotos: 'public/media/photos/dashboard/',
+  codextechPhotos: 'public/media/photos/codextech/',
+  codextechVideos: 'public/media/videos/codextech/',
+  personalVideo: 'public/media/videos/personal-message.mp4',
+  personalSong: 'public/media/audio/song/my-song.mp3',
+} as const;
+
+export const MEDIA = {
+  photos: {
+    story: {
+      ch01: storyPlaceholder(1),
+      ch02: storyPlaceholder(2),
+      ch03: storyPlaceholder(3),
+      ch04: storyPlaceholder(4),
+      ch05: storyPlaceholder(5),
+      ch06: storyPlaceholder(6),
+      ch07: storyPlaceholder(7),
+    },
+    birthday: {
+      portrait: asset('placeholders/birthday-portrait.svg'),
+    },
+    beforeAfter: {
+      childhood: asset('photos/before-after/childhood.jpg'),
+    },
+    collection: {
+      poetry: asset('placeholders/dashboard-poetry.svg'),
+      song: asset('placeholders/dashboard-song.svg'),
+      codextech: asset('placeholders/dashboard-codextech.svg'),
+      songCover: asset('placeholders/song-cover.svg'),
+    },
+    codextech: {
+      team: asset('placeholders/codextech-team.svg'),
+      memory: [
+        asset('placeholders/codextech-01.svg'),
+        asset('placeholders/codextech-02.svg'),
+        asset('placeholders/codextech-03.svg'),
+        asset('placeholders/codextech-04.svg'),
+        asset('placeholders/codextech-05.svg'),
+        asset('placeholders/codextech-06.svg'),
+        asset('placeholders/codextech-07.svg'),
+      ],
+    },
+  },
+
+  videos: {
+    /** The creator's personal recorded message — not a team video. */
+    personalMessage: {
+      src: asset('videos/personal-message.mp4'),
+      poster: asset('placeholders/final-video-poster.svg'),
+    },
+    codextech: {
+      clip01: asset('videos/codextech/codextech-clip-01.mp4'),
+      clip02: asset('videos/codextech/codextech-clip-02.mp4'),
+    },
+    beforeAfter: {
+      after: asset('videos/before-after/after-video.mp4'),
+    },
+  },
+
+  audio: {
+    /**
+     * Seven Hindi narration chapters generated with Microsoft Edge Neural TTS
+     * (voice hi-IN-MadhurNeural, rate -8%, pitch -2Hz) by
+     * scripts/generate-narration.py. Never replaced by browser SpeechSynthesis.
+     */
+    narration: [
+      asset('audio/narration/chapter-01.mp3'),
+      asset('audio/narration/chapter-02.mp3'),
+      asset('audio/narration/chapter-03.mp3'),
+      asset('audio/narration/chapter-04.mp3'),
+      asset('audio/narration/chapter-05.mp3'),
+      asset('audio/narration/chapter-06.mp3'),
+      asset('audio/narration/chapter-07.mp3'),
+    ],
+    /**
+     * Original royalty-free instrumental waltz generated locally by
+     * scripts/generate-audio.py. Replace with your own tune whenever you like.
+     */
+    birthdayTune: asset('audio/birthday/birthday-tune.wav'),
+    /** The creator's own song — intentionally empty until supplied. */
+    personalSong: asset('audio/song/my-song.mp3'),
+    /** Soft original ambience pad, generated locally. */
+    poetryAmbience: asset('audio/song/poetry-ambience.wav'),
+    /**
+     * Original interface sound effects, synthesized locally by
+     * scripts/generate-audio.py (no samples, no downloads). They are played by
+     * the central sound manager in src/lib/sfx.ts.
+     */
+    sfx: {
+      pageForward: asset('audio/sfx/page-turn-forward.wav'),
+      pageBack: asset('audio/sfx/page-turn-back.wav'),
+      chapterTransition: asset('audio/sfx/chapter-transition.wav'),
+      stageWhoosh: asset('audio/sfx/stage-whoosh.wav'),
+      photoArrive: asset('audio/sfx/photo-arrive.wav'),
+      bookOpen: asset('audio/sfx/book-open.wav'),
+      vinylOpen: asset('audio/sfx/vinyl-open.wav'),
+      galleryOpen: asset('audio/sfx/gallery-open.wav'),
+      lightboxOpen: asset('audio/sfx/lightbox-open.wav'),
+      lightboxClose: asset('audio/sfx/lightbox-close.wav'),
+      sparkle: asset('audio/sfx/sparkle.wav'),
+      candleBlow: asset('audio/sfx/candle-blow.wav'),
+      click: asset('audio/sfx/click.wav'),
+    },
+  },
+} as const;

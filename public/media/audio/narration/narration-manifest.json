@@ -1,0 +1,59 @@
+{
+  "provider": "Microsoft Edge Neural TTS (edge-tts)",
+  "voiceId": "hi-IN-MadhurNeural",
+  "language": "hi-IN",
+  "gender": "Male",
+  "rate": "-8%",
+  "pitch": "-2Hz",
+  "chapters": [
+    {
+      "id": "chapter-01",
+      "file": "public/media/audio/narration/chapter-01.mp3",
+      "sizeBytes": 397296,
+      "paragraphCount": 11,
+      "charCount": 656
+    },
+    {
+      "id": "chapter-02",
+      "file": "public/media/audio/narration/chapter-02.mp3",
+      "sizeBytes": 534240,
+      "paragraphCount": 17,
+      "charCount": 849
+    },
+    {
+      "id": "chapter-03",
+      "file": "public/media/audio/narration/chapter-03.mp3",
+      "sizeBytes": 344304,
+      "paragraphCount": 10,
+      "charCount": 570
+    },
+    {
+      "id": "chapter-04",
+      "file": "public/media/audio/narration/chapter-04.mp3",
+      "sizeBytes": 359280,
+      "paragraphCount": 11,
+      "charCount": 590
+    },
+    {
+      "id": "chapter-05",
+      "file": "public/media/audio/narration/chapter-05.mp3",
+      "sizeBytes": 346032,
+      "paragraphCount": 11,
+      "charCount": 571
+    },
+    {
+      "id": "chapter-06",
+      "file": "public/media/audio/narration/chapter-06.mp3",
+      "sizeBytes": 231552,
+      "paragraphCount": 7,
+      "charCount": 359
+    },
+    {
+      "id": "chapter-07",
+      "file": "public/media/audio/narration/chapter-07.mp3",
+      "sizeBytes": 114192,
+      "paragraphCount": 4,
+      "charCount": 172
+    }
+  ]
+}
