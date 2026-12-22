@@ -7,7 +7,6 @@ import { CelebrationConfetti } from '../components/CelebrationConfetti';
 import { SceneErrorBoundary } from '../components/SceneErrorBoundary';
 import { Waveform } from '../components/Waveform';
 import { BIRTHDAY, type CakeView } from '../content/birthday';
-import { STORY_CHAPTERS } from '../content/story';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { startBirthdayMusic, stopBirthdayMusic, useBirthdayMusic } from '../lib/birthdayMusic';
 import { cx } from '../lib/format';
@@ -23,41 +22,18 @@ interface BirthdayRevealSectionProps {
   entranceCue: 'sparkle' | 'climax' | null;
 }
 
-/** Original placeholder photographs from the story chapters and birthday portrait. */
-const POLAROIDS = [
-  {
-    id: 'p1',
-    src: STORY_CHAPTERS[0].photoSrc,
-    alt: STORY_CHAPTERS[0].photoAlt,
-    caption: 'birthday girl',
-    tape: 'tape-strip--rose',
-    floatDelay: '-1.4s',
-  },
-  {
-    id: 'p2',
-    src: STORY_CHAPTERS[2].photoSrc,
-    alt: STORY_CHAPTERS[2].photoAlt,
-    caption: 'birthday girl',
-    tape: 'tape-strip--sage',
-    floatDelay: '-3.6s',
-  },
-  {
-    id: 'p3',
-    src: STORY_CHAPTERS[3].photoSrc,
-    alt: STORY_CHAPTERS[3].photoAlt,
-    caption: 'birthday girl',
-    tape: '',
-    floatDelay: '-0.7s',
-  },
-  {
-    id: 'p4',
-    src: BIRTHDAY.portrait.src,
-    alt: BIRTHDAY.portrait.alt,
-    caption: 'birthday girl',
-    tape: 'tape-strip--rose',
-    floatDelay: '-5.1s',
-  },
+/** Tape and float framing for the four birthday photographs, in reading order. */
+const POLAROID_FRAMES = [
+  { id: 'p1', tape: 'tape-strip--rose', floatDelay: '-1.4s' },
+  { id: 'p2', tape: 'tape-strip--sage', floatDelay: '-3.6s' },
+  { id: 'p3', tape: '', floatDelay: '-0.7s' },
+  { id: 'p4', tape: 'tape-strip--rose', floatDelay: '-5.1s' },
 ];
+
+const POLAROIDS = POLAROID_FRAMES.map((frame, index) => ({
+  ...frame,
+  ...BIRTHDAY.photographs[index],
+}));
 
 function DoodleStar({ className }: { className?: string }) {
   return (
@@ -194,8 +170,8 @@ export function BirthdayRevealSection({ onContinue, entranceCue }: BirthdayRevea
                       loading={index < 2 ? 'eager' : 'lazy'}
                       decoding="async"
                       draggable={false}
+                      style={{ objectPosition: photo.position }}
                     />
-                    <span className="polaroid-badge">Placeholder</span>
                   </div>
                   <figcaption className="polaroid-caption">{photo.caption}</figcaption>
                 </div>

@@ -20,7 +20,7 @@ No component edits are needed to replace a placeholder.
 | My Song | `public/media/audio/song/my-song.mp3` | Detected automatically. Until then the room shows its waiting state — no substitute track is played. |
 | Final personal video | `public/media/videos/personal-message.mp4` | Detected automatically. Until then the cinema player shows the poster placeholder. |
 | Story photos (7) | `public/media/photos/story/chapter-01.jpg` … `chapter-07.jpg` | Update `MEDIA.photos.story` in `src/config/media.ts` (or overwrite the placeholder paths). |
-| Birthday portrait | `public/media/photos/birthday/portrait.jpg` | Update `MEDIA.photos.birthday.portrait` and set `portrait.isPlaceholder = false` in `src/content/birthday.ts`. |
+| Birthday photographs (4) — supplied | `public/media/photos/birthday/01-childhood.jpg`, `02-garden.jpg`, `03-embroidered.jpg`, `04-cap.jpg` | `MEDIA.photos.birthday` in `src/config/media.ts`; captions and alt text live in `BIRTHDAY.photographs` (`src/content/birthday.ts`). |
 | Collection card art (3) | `public/media/photos/dashboard/` | `MEDIA.photos.collection.poetry` / `.song` / `.codextech`. |
 | My Song cover | `public/media/photos/song/cover.jpg` | `MEDIA.photos.collection.songCover`; set `isCoverPlaceholder: false` in `src/content/collection.ts`. |
 | CodeXTech team photo | `public/media/photos/codextech/team.jpg` | `MEDIA.photos.codextech.team`. The “Placeholder · Team photograph” badge in `CodeXTechMemoriesView.tsx` can be removed once real media is in. |

@@ -34,8 +34,12 @@ export const MEDIA = {
       ch06: asset('photos/story/chapter-06.jpg'),
       ch07: asset('photos/story/chapter-07.jpg'),
     },
+    /** The four real birthday photographs, shown as Polaroids in reading order. */
     birthday: {
-      portrait: asset('placeholders/birthday-portrait.svg'),
+      photo1: asset('photos/birthday/01-childhood.jpg'),
+      photo2: asset('photos/birthday/02-garden.jpg'),
+      photo3: asset('photos/birthday/03-embroidered.jpg'),
+      photo4: asset('photos/birthday/04-cap.jpg'),
     },
     beforeAfter: {
       childhood: asset('photos/before-after/childhood.jpg'),
