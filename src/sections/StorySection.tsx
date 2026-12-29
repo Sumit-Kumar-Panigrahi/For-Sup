@@ -89,6 +89,25 @@ export function StorySection({ onEnterBirthday }: StorySectionProps) {
     if (isLastChapter) primeBirthdayMusic();
   }, [isLastChapter]);
 
+  // Quietly preload adjacent chapter narration so page-turning feels instant.
+  useEffect(() => {
+    const preloads: HTMLAudioElement[] = [];
+    const neighbors = [activeIndex + 1, activeIndex - 1];
+    neighbors.forEach((idx) => {
+      const src = STORY_CHAPTERS[idx]?.audioSrc;
+      if (!src) return;
+      const el = new Audio();
+      el.preload = 'auto';
+      el.src = src;
+      preloads.push(el);
+    });
+    return () => {
+      preloads.forEach((el) => {
+        el.src = '';
+      });
+    };
+  }, [activeIndex]);
+
   const goTo = (index: number, moveDirection?: number) => {
     const next = ((index % TOTAL) + TOTAL) % TOTAL;
     if (next === activeIndex) return;

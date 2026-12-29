@@ -1,0 +1,204 @@
+/* Isolated styles for the her-garden vintage scrapbook experience */
+
+.garden-stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: linear-gradient(
+    180deg,
+    #d8cfc2 0%,
+    #eadfcf 46%,
+    #a7ad91 78%,
+    #78846d 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 5;
+  transition: opacity 0.5s ease-out;
+  touch-action: manipulation;
+}
+
+.garden-stage.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 25;
+}
+
+.garden-canvas-wrap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  will-change: filter;
+  /* Stage 1: soft vintage monochrome (matches scrapbook warmth) */
+  filter: grayscale(1) sepia(0.08) saturate(0.04) contrast(1.02) brightness(0.95);
+}
+
+/* Soft vintage scrapbook light & botanical warmth overlay */
+.garden-scrapbook-grade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background:
+    radial-gradient(ellipse 68% 58% at 24% 28%, rgba(232, 201, 155, 0.58) 0%, rgba(232, 201, 155, 0) 68%),
+    radial-gradient(ellipse 62% 54% at 78% 72%, rgba(210, 164, 155, 0.42) 0%, rgba(210, 164, 155, 0) 66%),
+    linear-gradient(180deg, rgba(234, 223, 207, 0.28) 0%, rgba(167, 173, 145, 0.14) 60%, rgba(120, 132, 109, 0.22) 100%);
+  transition: opacity 2.6s ease;
+}
+
+/* Warm vintage brown vignette — gentle, never dark or heavy */
+.garden-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 82% 76% at 50% 48%,
+    rgba(0, 0, 0, 0) 44%,
+    rgba(128, 100, 82, 0.34) 100%
+  );
+  transition: opacity 2.4s ease;
+}
+
+.garden-top-veil {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 44vh;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(74, 58, 48, 0.3) 0%,
+    rgba(128, 100, 82, 0.12) 55%,
+    rgba(128, 100, 82, 0) 100%
+  );
+}
+
+.garden-name {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(2.8rem, 11vh, 6.8rem);
+  z-index: 20;
+  margin: 0;
+  padding: 0 1.25rem;
+  text-align: center;
+  pointer-events: none;
+  font-family: "Great Vibes", "Caveat", cursive;
+  font-weight: 400;
+  font-size: clamp(3.9rem, 11.5vw, 8.2rem);
+  line-height: 1.08;
+  letter-spacing: 0.02em;
+  color: #fcf7ef;
+  text-shadow:
+    0 2px 18px rgba(80, 58, 46, 0.42),
+    0 0 24px rgba(232, 201, 155, 0.42),
+    0 0 46px rgba(234, 223, 207, 0.22);
+  will-change: opacity, transform;
+}
+
+/* Subtle passing dusty-rose petal transition cue (Stage 5) */
+.garden-passing-petal {
+  position: absolute;
+  z-index: 25;
+  left: -18vw;
+  top: 46%;
+  width: clamp(92px, 16vw, 220px);
+  height: clamp(64px, 11vw, 152px);
+  pointer-events: none;
+  opacity: 0;
+  filter: blur(0.5px) drop-shadow(0 12px 24px rgba(128, 100, 82, 0.28));
+  will-change: transform, opacity;
+  animation: garden-petal-pass 2.8s cubic-bezier(0.32, 0.04, 0.24, 1) forwards;
+}
+
+@keyframes garden-petal-pass {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12vh, 0) rotate(-32deg) scale(0.85);
+  }
+  20% {
+    opacity: 0.82;
+  }
+  58% {
+    opacity: 0.88;
+    transform: translate3d(68vw, -8vh, 0) rotate(18deg) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(132vw, -22vh, 0) rotate(56deg) scale(1.05);
+  }
+}
+
+.garden-continue-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: max(clamp(2rem, 8vh, 4.5rem), env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  padding: 0 1.25rem;
+}
+
+.garden-continue-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3.15rem;
+  padding: 0.82rem 2.2rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(234, 223, 207, 0.72);
+  background: rgba(94, 72, 58, 0.44);
+  color: #fcf7ef;
+  font-family: "Cormorant Garamond", Georgia, serif;
+  font-size: clamp(1.05rem, 2.2vw, 1.22rem);
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow:
+    0 12px 32px -12px rgba(64, 46, 36, 0.45),
+    inset 0 1px 0 rgba(255, 250, 240, 0.25);
+  cursor: pointer;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease;
+}
+
+.garden-continue-btn:hover {
+  background: rgba(82, 62, 50, 0.62);
+  border-color: rgba(252, 247, 239, 0.92);
+  transform: translateY(-2px);
+  box-shadow:
+    0 16px 38px -12px rgba(64, 46, 36, 0.55),
+    inset 0 1px 0 rgba(255, 250, 240, 0.34);
+}
+
+.garden-continue-btn:focus-visible {
+  outline: 2px solid rgba(252, 247, 239, 0.92);
+  outline-offset: 4px;
+}
+
+.garden-continue-btn:active {
+  transform: translateY(0);
+}
+
+.garden-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    180deg,
+    #d8cfc2 0%,
+    #eadfcf 46%,
+    #a7ad91 78%,
+    #78846d 100%
+  );
+}

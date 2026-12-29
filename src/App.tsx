@@ -6,6 +6,7 @@ import { STAGES, hashForStage, isStageId, stageFromHash, type StageId } from './
 import { usePrefersReducedMotion } from './hooks/usePrefersReducedMotion';
 import { pauseAllMedia } from './lib/audioBus';
 import { primeBirthdayMusic, startBirthdayMusic, stopBirthdayMusic } from './lib/birthdayMusic';
+import { fadeOutGardenMusic, getGardenMusicElement, primeGardenMusic, startGardenMusic, stopGardenMusic } from './lib/gardenMusic';
 import { installClickFeedback, playSfx, primeSfx, stopSfx } from './lib/sfx';
 import { BirthdayRevealSection } from './sections/BirthdayRevealSection';
 import { BeforeAfterSection } from './sections/BeforeAfterSection';
@@ -14,6 +15,8 @@ import { ClosingSection } from './sections/ClosingSection';
 import { CollectionSection } from './sections/CollectionSection';
 import { FinalVideoSection } from './sections/FinalVideoSection';
 import { StorySection } from './sections/StorySection';
+import { GardenSection } from './sections/GardenSection';
+import { primeGardenAssets } from './garden/preloadGarden';
 
 /**
  * Root of the experience.
@@ -47,6 +50,12 @@ export default function App() {
       primeSfx();
       primeBirthdayMusic();
     }, 900);
+    // Preload the garden textures (into THREE.Cache) and Kiss the Rain
+    // quietly while the visitor is on the opening screen.
+    const preloadTimer = window.setTimeout(() => {
+      primeGardenAssets();
+      primeGardenMusic();
+    }, 300);
     // Never let a sound effect keep playing in a hidden tab.
     const handleVisibility = () => {
       if (document.hidden) stopSfx();
@@ -55,8 +64,10 @@ export default function App() {
     return () => {
       removeClickFeedback();
       window.clearTimeout(warmTimer);
+      window.clearTimeout(preloadTimer);
       document.removeEventListener('visibilitychange', handleVisibility);
       stopBirthdayMusic();
+      stopGardenMusic();
     };
   }, []);
 
@@ -106,9 +117,11 @@ export default function App() {
     (next: StageId, sound: 'sparkle' | 'whoosh' | null) => {
       const hash = hashForStage(next);
       if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
+      const leavingGarden = stageRef.current === 'garden' && next !== 'garden';
       if (stageRef.current === 'birthday' && next !== 'birthday') stopBirthdayMusic();
+      if (leavingGarden) fadeOutGardenMusic(800);
       if (next !== 'birthday') setEntryVeil(0);
-      pauseAllMedia();
+      if (next !== 'garden') pauseAllMedia(leavingGarden ? getGardenMusicElement() : undefined);
       if (sound === 'sparkle') {
         birthdayEntryCue.current = 'sparkle';
         playSfx('sparkle');
@@ -136,6 +149,13 @@ export default function App() {
     },
     [goToStage, reduced]
   );
+
+  /** Enter button on Cinematic Intro: starts soothing garden music
+   *  synchronously inside the click gesture and opens the preloaded garden. */
+  const enterGarden = useCallback(() => {
+    void startGardenMusic();
+    navigate('garden');
+  }, [navigate]);
 
   /**
    * Chapter 7 → Next climax. Runs synchronously inside the click so the
@@ -181,7 +201,7 @@ export default function App() {
         {activeStage.label} section.
       </p>
 
-      {stage !== 'opening' ? <ExperienceNav current={stage} onNavigate={navigate} /> : null}
+      {stage !== 'opening' && stage !== 'garden' ? <ExperienceNav current={stage} onNavigate={navigate} /> : null}
 
       <main
         id="main-content"
@@ -189,47 +209,61 @@ export default function App() {
         tabIndex={-1}
         className="relative z-10 focus:outline-none"
       >
+        {/* Keep the real Garden WebGL scene mounted & pre-warmed behind the
+            Cinematic Intro so clicking Enter reveals it instantaneously with
+            zero loading screen, spinner, or blank frame. Cleanly unmounts once
+            the visitor moves on to Chapter 01 or any later stage. */}
+        {stage === 'opening' || stage === 'garden' ? (
+          <GardenSection
+            active={stage === 'garden'}
+            onContinue={() => navigate('story')}
+          />
+        ) : null}
+
         <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={stage}
-            initial={reduced ? false : birthdayEntry ? { opacity: 0, scale: 0.985, y: 18 } : { opacity: 0 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.22, ease: 'easeIn' } }}
-            transition={
-              reduced
-                ? { duration: 0 }
-                : birthdayEntry
-                  ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
-                  : stageTransition
-            }
-          >
-            {stage === 'opening' ? <CinematicOpening onBegin={() => navigate('story')} /> : null}
-            {stage === 'story' ? <StorySection onEnterBirthday={enterBirthday} /> : null}
-            {stage === 'birthday' ? (
-              <BirthdayRevealSection
-                onContinue={() => navigate('before-after')}
-                entranceCue={birthdayEntryCue.current}
-              />
-            ) : null}
-            {stage === 'before-after' ? (
-              <BeforeAfterSection onContinue={() => navigate('collection')} />
-            ) : null}
-            {stage === 'collection' ? (
-              <CollectionSection onContinue={() => navigate('video')} />
-            ) : null}
-            {stage === 'video' ? (
-              <FinalVideoSection
-                onContinue={() => navigate('closing')}
-                onBackToCollection={() => navigate('collection')}
-              />
-            ) : null}
-            {stage === 'closing' ? (
-              <ClosingSection
-                onReplay={() => navigate('opening')}
-                onBackToCollection={() => navigate('collection')}
-              />
-            ) : null}
-          </motion.div>
+          {stage !== 'garden' ? (
+            <motion.div
+              key={stage}
+              initial={reduced ? false : birthdayEntry ? { opacity: 0, scale: 0.985, y: 18 } : { opacity: 0 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.28, ease: 'easeIn' } }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : birthdayEntry
+                    ? { duration: 0.85, ease: [0.22, 1, 0.36, 1] }
+                    : stageTransition
+              }
+              className={stage === 'opening' ? 'relative z-30 bg-paper' : undefined}
+            >
+              {stage === 'opening' ? <CinematicOpening onBegin={enterGarden} /> : null}
+              {stage === 'story' ? <StorySection onEnterBirthday={enterBirthday} /> : null}
+              {stage === 'birthday' ? (
+                <BirthdayRevealSection
+                  onContinue={() => navigate('before-after')}
+                  entranceCue={birthdayEntryCue.current}
+                />
+              ) : null}
+              {stage === 'before-after' ? (
+                <BeforeAfterSection onContinue={() => navigate('collection')} />
+              ) : null}
+              {stage === 'collection' ? (
+                <CollectionSection onContinue={() => navigate('video')} />
+              ) : null}
+              {stage === 'video' ? (
+                <FinalVideoSection
+                  onContinue={() => navigate('closing')}
+                  onBackToCollection={() => navigate('collection')}
+                />
+              ) : null}
+              {stage === 'closing' ? (
+                <ClosingSection
+                  onReplay={() => navigate('opening')}
+                  onBackToCollection={() => navigate('collection')}
+                />
+              ) : null}
+            </motion.div>
+          ) : null}
         </AnimatePresence>
       </main>
 

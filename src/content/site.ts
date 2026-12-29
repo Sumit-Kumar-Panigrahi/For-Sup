@@ -1,5 +1,6 @@
 export type StageId =
   | 'opening'
+  | 'garden'
   | 'story'
   | 'birthday'
   | 'before-after'
@@ -22,6 +23,12 @@ export const STAGES: StageDef[] = [
     label: 'Opening',
     navLabel: 'Intro',
     title: 'For Sup — A Cinematic Birthday Experience',
+  },
+  {
+    id: 'garden',
+    label: 'The Garden',
+    navLabel: 'Garden',
+    title: 'Supriya · The Garden',
   },
   {
     id: 'story',

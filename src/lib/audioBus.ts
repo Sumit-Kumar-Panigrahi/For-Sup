@@ -23,8 +23,8 @@ export function pauseOthers(element: HTMLMediaElement): void {
   });
 }
 
-export function pauseAllMedia(): void {
+export function pauseAllMedia(except?: HTMLMediaElement | null): void {
   registry.forEach((media) => {
-    if (!media.paused) media.pause();
+    if (media !== except && !media.paused) media.pause();
   });
 }

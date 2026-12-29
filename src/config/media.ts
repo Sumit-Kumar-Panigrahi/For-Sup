@@ -101,6 +101,8 @@ export const MEDIA = {
     birthdayTune: asset('audio/birthday/birthday-tune.wav'),
     /** The creator's own song — intentionally empty until supplied. */
     personalSong: asset('audio/song/my-song.mp3'),
+    /** Supplied song for the Garden Experience (exact uploaded Kiss_the_rain.mpeg). */
+    gardenSong: asset('audio/garden/kiss-the-rain.mpeg'),
     /** Soft original ambience pad, generated locally. */
     poetryAmbience: asset('audio/song/poetry-ambience.wav'),
     /**

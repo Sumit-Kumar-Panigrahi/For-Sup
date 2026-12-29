@@ -1,0 +1,11 @@
+﻿import type { ComponentType } from 'react';
+import type * as THREE from 'three';
+export const SUN: THREE.Vector3;
+export const FOG: { color: THREE.Color; near: number; far: number };
+export const SpriteScale: ComponentType;
+export const Terrain: ComponentType;
+export const Grass: ComponentType<{ count?: number }>;
+export const LeafSprites: ComponentType<{ count?: number }>;
+export const SpriteFlowers: ComponentType<{ count?: number }>;
+export const Sky: ComponentType;
+export const Clouds: ComponentType;
