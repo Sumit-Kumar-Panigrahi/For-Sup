@@ -20,6 +20,8 @@ interface GardenSectionProps {
    *  When false (pre-warmed behind the Cinematic Intro), WebGL initializes,
    *  compiles shaders, and renders frame 0 silently so Enter is instantaneous. */
   active: boolean;
+  /** True while fading out beneath the incoming Fireworks Photo Reveal. */
+  leaving?: boolean;
   onContinue: () => void;
 }
 
@@ -64,7 +66,7 @@ function GardenFallback() {
  * are already initialized before Enter is clicked — revealing the live garden
  * immediately with ZERO loading screen, spinner, or blank frame.
  */
-export function GardenSection({ active, onContinue }: GardenSectionProps) {
+export function GardenSection({ active, leaving = false, onContinue }: GardenSectionProps) {
   const reduced = usePrefersReducedMotion();
   const [webglSupported] = useState(supportsWebGL);
   const quality = useMemo<GardenQuality>(pickQuality, []);
@@ -159,14 +161,21 @@ export function GardenSection({ active, onContinue }: GardenSectionProps) {
     };
   }, [active, reduced]);
 
+  // When leaving for the Fireworks stage the garden's own ambience fades out
+  // quickly while its visuals crossfade under the night sky.
+  useEffect(() => {
+    if (!leaving) return;
+    stopGardenAmbience(600);
+  }, [leaving]);
+
   const maxDpr = quality === 'low' ? 1.25 : quality === 'medium' ? 1.5 : 1.75;
 
   return (
     <section
       id="garden"
       aria-label="Supriya's Garden"
-      aria-hidden={!active}
-      className={`garden-stage${active ? ' is-active' : ''}`}
+      aria-hidden={!active || leaving}
+      className={`garden-stage${active ? ' is-active' : ''}${leaving ? ' is-leaving' : ''}`}
     >
       {/* Pre-warmed live original her-garden 3D canvas */}
       <div ref={canvasWrapRef} className="garden-canvas-wrap">

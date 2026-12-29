@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { pauseOthers, registerMedia, unregisterMedia } from '../lib/audioBus';
 import { clamp } from '../lib/format';
+import { stopSfx } from '../lib/sfx';
 
 export interface VoiceAudioState {
   isPlaying: boolean;
@@ -157,6 +158,8 @@ export function useFixedVoiceAudio(
   const play = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio || isMissing) return;
+    // Narration / song / ambience always wins over the Fireworks → Story bloom.
+    stopSfx('fireworksToStory');
     pauseOthers(audio);
     try {
       await audio.play();
@@ -176,6 +179,7 @@ export function useFixedVoiceAudio(
   const replay = useCallback(async () => {
     const audio = audioRef.current;
     if (!audio || isMissing) return;
+    stopSfx('fireworksToStory');
     pauseOthers(audio);
     try {
       audio.currentTime = 0;

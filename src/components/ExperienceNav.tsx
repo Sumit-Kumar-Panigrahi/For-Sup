@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { STAGES, type StageId } from '../content/site';
+import { NAV_STAGES as STAGES, type StageId } from '../content/site';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { cx } from '../lib/format';

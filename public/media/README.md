@@ -12,6 +12,8 @@ No component edits are needed to replace a placeholder.
 | `audio/birthday/birthday-tune.wav` | Original generated instrumental waltz (37 s) |
 | `audio/song/poetry-ambience.wav` | Original generated ambient pad (36 s) |
 | `placeholders/*.svg` | 21 original, clearly-labelled placeholder artworks |
+| `photos/fireworks/photo.jpg` | The original supplied photograph for the Fireworks Photo Reveal (kept untouched; EXIF orientation is honoured by both the browser and the preprocessor) |
+| `fireworks/photo-particles.json` | Offline-sampled particle positions + real RGB colours for the Fireworks Photo Reveal (`npm run media:fireworks`) |
 
 ## Drop-in slots (still needed)
 
@@ -39,5 +41,8 @@ off when real media is in place.
 ```bash
 python scripts/generate-placeholders.py   # rebuild all 21 SVG placeholders
 python scripts/generate-narration.py      # requires: pip install edge-tts  (re-reads src/content/story.ts)
-python scripts/generate-audio.py          # rebuild birthday-tune.wav and poetry-ambience.wav (numpy only)
+python scripts/generate-audio.py          # rebuild birthday-tune.wav, poetry-ambience.wav and the 14 interface SFX (numpy only)
+python scripts/generate-fireworks-photo.py  # re-sample media/photos/fireworks/photo.jpg into media/fireworks/photo-particles.json (Pillow only; dense 253 × 142 grid, ~36,000 points)
 ```
+
+The Fireworks night soundscape (rocket whoosh, deep booms, crackle, distant bursts, ambience and formation shimmer) is synthesized at runtime with the Web Audio API in `src/fireworks/fireworksAudio.ts`; no recorded fireworks audio is required or shipped.

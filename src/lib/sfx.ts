@@ -40,6 +40,9 @@ const SFX_CONFIG: Record<SfxName, SfxConfig> = {
   candleBlow: { gain: 0.58, priority: 2, cooldown: 350 },
   sparkle: { gain: 0.55, priority: 2, cooldown: 500 },
   stageWhoosh: { gain: 0.5, priority: 2, cooldown: 500 },
+  // Cinematic Fireworks → Story transition: one soft bloom, same priority tier
+  // as the story climax so a stray click tick cannot cut it off.
+  fireworksToStory: { gain: 0.54, priority: 3, cooldown: 900 },
   chapterTransition: { gain: 0.78, priority: 3, cooldown: 1200 },
 };
 
@@ -91,11 +94,19 @@ function applyVolume(element: HTMLAudioElement, name: SfxName): void {
 /** Warm up the most frequently used sounds so the first click is instant. */
 export function primeSfx(): void {
   if (typeof window === 'undefined') return;
-  (['click', 'pageForward', 'pageBack', 'stageWhoosh', 'sparkle', 'chapterTransition'] as SfxName[]).forEach(
-    (name) => {
-      ensurePlayer(name);
-    }
-  );
+  (
+    [
+      'click',
+      'pageForward',
+      'pageBack',
+      'stageWhoosh',
+      'fireworksToStory',
+      'sparkle',
+      'chapterTransition',
+    ] as SfxName[]
+  ).forEach((name) => {
+    ensurePlayer(name);
+  });
 }
 
 /** Play one interface sound. Returns true when it actually started. */
@@ -156,16 +167,23 @@ export function playSfx(name: SfxName): boolean {
   return true;
 }
 
-/** Stop whichever effect is currently sounding (used when the page hides). */
-export function stopSfx(): void {
+/**
+ * Stop the active interface sound immediately (optionally only when it is
+ * `name`), rewinding it so the next play starts cleanly. Used for the
+ * Fireworks → Story bloom so it never overlaps narration, navigation or a
+ * hidden tab.
+ */
+export function stopSfx(name?: SfxName): void {
   if (!active) return;
-  active.element.pause();
-  try {
-    active.element.currentTime = 0;
-  } catch {
-    // Ignore seek errors.
-  }
+  if (name && active.name !== name) return;
+  const { element } = active;
   active = null;
+  element.pause();
+  try {
+    element.currentTime = 0;
+  } catch {
+    // Ignore seek errors before metadata is ready.
+  }
 }
 
 export function setSfxMuted(next: boolean): void {

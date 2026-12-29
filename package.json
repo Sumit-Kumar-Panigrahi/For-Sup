@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "typecheck": "tsc -b --pretty",
     "media:audio": "python scripts/generate-audio.py",
-    "media:narration": "python scripts/generate-narration.py"
+    "media:narration": "python scripts/generate-narration.py",
+    "media:fireworks": "python scripts/generate-fireworks-photo.py"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",

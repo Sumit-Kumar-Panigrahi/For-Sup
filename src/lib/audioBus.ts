@@ -7,14 +7,30 @@
  * that narration, songs, ambience, birthday music and video never overlap.
  */
 
+import { stopSfx } from './sfx';
+
 const registry = new Set<HTMLMediaElement>();
+const preemptionHandlers = new WeakMap<HTMLMediaElement, () => void>();
 
 export function registerMedia(element: HTMLMediaElement): void {
+  if (!registry.has(element)) {
+    // Real media (narration, songs, ambience, video) always takes priority
+    // over the lingering Fireworks → Story bloom: stop the cue the instant
+    // playback starts so the two never overlap.
+    const handlePlay = () => stopSfx('fireworksToStory');
+    element.addEventListener('play', handlePlay);
+    preemptionHandlers.set(element, handlePlay);
+  }
   registry.add(element);
 }
 
 export function unregisterMedia(element: HTMLMediaElement): void {
   registry.delete(element);
+  const handlePlay = preemptionHandlers.get(element);
+  if (handlePlay) {
+    element.removeEventListener('play', handlePlay);
+    preemptionHandlers.delete(element);
+  }
 }
 
 export function pauseOthers(element: HTMLMediaElement): void {

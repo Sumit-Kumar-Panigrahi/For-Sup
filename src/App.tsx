@@ -14,19 +14,26 @@ import { CinematicOpening } from './sections/CinematicOpening';
 import { ClosingSection } from './sections/ClosingSection';
 import { CollectionSection } from './sections/CollectionSection';
 import { FinalVideoSection } from './sections/FinalVideoSection';
+import { FireworksSection } from './sections/FireworksSection';
 import { StorySection } from './sections/StorySection';
 import { GardenSection } from './sections/GardenSection';
 import { primeGardenAssets } from './garden/preloadGarden';
+import { shutdownFireworksAudio, unlockFireworksAudio } from './fireworks/fireworksAudio';
+import { preloadFireworksPhoto } from './fireworks/photoData';
 
 /**
  * Root of the experience.
- * Six stages, each rendered on demand inside an animated stage transition:
- * opening → story → birthday → collection → video → closing.
+ * Stages, each rendered on demand inside an animated stage transition:
+ * opening → garden → fireworks photo reveal → story → birthday →
+ * before & after → collection → video → closing.
  *
  * All sound flows through two small coordinators:
  * - `audioBus` / `birthdayMusic` for narration, ambience, video and the tune.
  * - `sfx` for one-at-a-time interface sounds (page turns, the Chapter 7
  *   climax, room openings, the viewer and subtle clicks).
+ * The Fireworks Photo Reveal keeps its own Web Audio night soundscape
+ * (`src/fireworks/fireworksAudio.ts`), unlocked synchronously from the
+ * Garden's Continue click and torn down when the stage unmounts.
  */
 export default function App() {
   const reduced = usePrefersReducedMotion();
@@ -39,6 +46,13 @@ export default function App() {
   const firstRender = useRef(true);
   const stageRef = useRef(stage);
   stageRef.current = stage;
+  /** True for a moment after Garden → Fireworks so the live Garden stays
+   *  mounted beneath the incoming night sky for a smooth crossfade. */
+  const [holdGarden, setHoldGarden] = useState(false);
+  const holdTimerRef = useRef<number | null>(null);
+  /** True while the Story mounts from the Fireworks bloom so its default
+   *  photo-arrive cue is skipped and only the bloom is heard. */
+  const storyFromFireworksRef = useRef(false);
 
   const activeStage = STAGES.find((item) => item.id === stage) ?? STAGES[0];
 
@@ -51,10 +65,15 @@ export default function App() {
       primeBirthdayMusic();
     }, 900);
     // Preload the garden textures (into THREE.Cache) and Kiss the Rain
-    // quietly while the visitor is on the opening screen.
+    // quietly while the visitor is on the opening screen. Also prefetch the
+    // tiny particle dataset for the later Fireworks Photo Reveal so it opens
+    // instantly (no loading frame) when Continue is clicked in the Garden.
     const preloadTimer = window.setTimeout(() => {
       primeGardenAssets();
       primeGardenMusic();
+      void preloadFireworksPhoto().catch(() => {
+        // The Fireworks stage retries on arrival and falls back if needed.
+      });
     }, 300);
     // Never let a sound effect keep playing in a hidden tab.
     const handleVisibility = () => {
@@ -65,11 +84,28 @@ export default function App() {
       removeClickFeedback();
       window.clearTimeout(warmTimer);
       window.clearTimeout(preloadTimer);
+      if (holdTimerRef.current !== null) {
+        window.clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = null;
+      }
       document.removeEventListener('visibilitychange', handleVisibility);
+      stopSfx();
       stopBirthdayMusic();
       stopGardenMusic();
+      shutdownFireworksAudio();
     };
   }, []);
+
+  // If the visitor leaves the Fireworks stage (or its hold window) early by
+  // hash edit / browser navigation, release the held Garden immediately.
+  useEffect(() => {
+    if (stage === 'fireworks') return;
+    if (holdTimerRef.current !== null) {
+      window.clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    setHoldGarden(false);
+  }, [stage]);
 
   // Support browser back/forward or manually edited hashes (ignoring others).
   useEffect(() => {
@@ -78,8 +114,11 @@ export default function App() {
       if (!isStageId(candidate)) return;
       const previous = stageRef.current;
       if (candidate === previous) return;
+      storyFromFireworksRef.current = false;
       if (previous === 'birthday') stopBirthdayMusic();
       pauseAllMedia();
+      // A manual hash navigation interrupts the Fireworks → Story bloom.
+      stopSfx('fireworksToStory');
       playSfx(candidate === 'birthday' ? 'sparkle' : 'stageWhoosh');
       if (candidate === 'birthday') {
         // Hash edits are not a click gesture; if the browser blocks playback
@@ -115,6 +154,9 @@ export default function App() {
 
   const goToStage = useCallback(
     (next: StageId, sound: 'sparkle' | 'whoosh' | null) => {
+      // A stage change always ends any still-ringing Fireworks → Story bloom
+      // cleanly (a new bloom is started right after this call on that path).
+      stopSfx('fireworksToStory');
       const hash = hashForStage(next);
       if (window.location.hash !== hash) window.history.replaceState(null, '', hash);
       const leavingGarden = stageRef.current === 'garden' && next !== 'garden';
@@ -142,6 +184,7 @@ export default function App() {
         window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
         return;
       }
+      storyFromFireworksRef.current = false;
       // Entering the birthday page from the nav also starts the tune and gets
       // the sparkling entrance; every other stage change gets a soft whoosh.
       const sound = next === 'birthday' ? 'sparkle' : 'whoosh';
@@ -156,6 +199,37 @@ export default function App() {
     void startGardenMusic();
     navigate('garden');
   }, [navigate]);
+
+  /**
+   * Garden → Fireworks Photo Reveal.
+   * Runs synchronously inside the Continue click so the shared AudioContext
+   * is unlocked for the night soundscape immediately. The Garden stays
+   * mounted (fading out beneath the night sky) for ~1.35 s before unmounting,
+   * giving an atmospheric crossfade instead of a hard cut or a blank frame.
+   */
+  const enterFireworks = useCallback(() => {
+    unlockFireworksAudio();
+    if (holdTimerRef.current !== null) window.clearTimeout(holdTimerRef.current);
+    setHoldGarden(true);
+    goToStage('fireworks', null);
+    holdTimerRef.current = window.setTimeout(() => {
+      holdTimerRef.current = null;
+      setHoldGarden(false);
+    }, 1350);
+  }, [goToStage]);
+
+  /**
+   * Fireworks → existing Story (called after the fireworks layer has faded).
+   * One soft original bloom is the only cue on this path: it replaces the
+   * generic stage whoosh and the Story section's own photo-arrive tick. It
+   * starts as the Story page fades in and is pre-empted cleanly if the visitor
+   * navigates away or starts narration before it ends.
+   */
+  const enterStoryFromFireworks = useCallback(() => {
+    storyFromFireworksRef.current = true;
+    goToStage('story', null);
+    playSfx('fireworksToStory');
+  }, [goToStage]);
 
   /**
    * Chapter 7 → Next climax. Runs synchronously inside the click so the
@@ -201,7 +275,9 @@ export default function App() {
         {activeStage.label} section.
       </p>
 
-      {stage !== 'opening' && stage !== 'garden' ? <ExperienceNav current={stage} onNavigate={navigate} /> : null}
+      {stage !== 'opening' && stage !== 'garden' && stage !== 'fireworks' ? (
+        <ExperienceNav current={stage} onNavigate={navigate} />
+      ) : null}
 
       <main
         id="main-content"
@@ -213,15 +289,21 @@ export default function App() {
             Cinematic Intro so clicking Enter reveals it instantaneously with
             zero loading screen, spinner, or blank frame. Cleanly unmounts once
             the visitor moves on to Chapter 01 or any later stage. */}
-        {stage === 'opening' || stage === 'garden' ? (
+        {stage === 'opening' || stage === 'garden' || (stage === 'fireworks' && holdGarden) ? (
           <GardenSection
-            active={stage === 'garden'}
-            onContinue={() => navigate('story')}
+            active={stage === 'garden' || (stage === 'fireworks' && holdGarden)}
+            leaving={stage === 'fireworks'}
+            onContinue={enterFireworks}
           />
         ) : null}
 
+        {/* Cinematic Fireworks Photo Reveal — fixed full-screen layer above the
+            Garden, below the persistent nav / grain. Unmounts (tearing down
+            WebGL + audio) as soon as the visitor moves past this stage. */}
+        {stage === 'fireworks' ? <FireworksSection onContinue={enterStoryFromFireworks} /> : null}
+
         <AnimatePresence mode="wait" initial={false}>
-          {stage !== 'garden' ? (
+          {stage !== 'garden' && stage !== 'fireworks' ? (
             <motion.div
               key={stage}
               initial={reduced ? false : birthdayEntry ? { opacity: 0, scale: 0.985, y: 18 } : { opacity: 0 }}
@@ -237,7 +319,12 @@ export default function App() {
               className={stage === 'opening' ? 'relative z-30 bg-paper' : undefined}
             >
               {stage === 'opening' ? <CinematicOpening onBegin={enterGarden} /> : null}
-              {stage === 'story' ? <StorySection onEnterBirthday={enterBirthday} /> : null}
+              {stage === 'story' ? (
+                <StorySection
+                  onEnterBirthday={enterBirthday}
+                  suppressArrivalCue={storyFromFireworksRef.current}
+                />
+              ) : null}
               {stage === 'birthday' ? (
                 <BirthdayRevealSection
                   onContinue={() => navigate('before-after')}

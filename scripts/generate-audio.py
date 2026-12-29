@@ -444,6 +444,61 @@ def build_stage_whoosh() -> np.ndarray:
     return shape(buf, 0.03, 0.3, 0.5)
 
 
+def build_fireworks_to_story() -> np.ndarray:
+    """Fireworks → Story: one soft, warm bloom as night dissolves into paper.
+
+    A single cohesive cue (no whoosh, no impact, no arpeggio): a wide Cadd9 pad
+    opens with a slow breath-like onset, a whisper of low warm air carries the
+    change of scene, three mellow glass-bell tones settle over a long satin
+    echo and a trace of shimmer dust. Its swell lines up with the Story page
+    fading in (~0.5 s) and it has fully faded out well before a chapter of
+    narration could begin.
+    """
+    dur = 2.3
+    buf = pan_buf(dur)
+
+    # Warm pad (Cadd9) spread across the stereo field, entering very softly.
+    pad_notes = [
+        (48, 0.2, 0.0, 0.0, 0.06),
+        (55, 0.15, -0.26, 0.03, 0.07),
+        (60, 0.11, 0.24, 0.05, 0.07),
+        (64, 0.1, -0.14, 0.06, 0.07),
+        (74, 0.07, 0.18, 0.08, 0.07),
+    ]
+    pad_env = ((1.0, 1.0), (2.0, 0.16), (3.0, 0.05))
+    for midi, amp, pan, start, attack in pad_notes:
+        _place(
+            buf,
+            start,
+            tone(dur - start - 0.12, hz(midi), decay_rate=1.2, attack_s=attack, partials=pad_env) * amp,
+            pan=pan,
+        )
+
+    # Two barely-there rising sine cushions give a gentle upward lift.
+    _place(buf, 0.0, glide(1.2, hz(60), hz(67), attack_s=0.6, decay_rate=0.8) * 0.065, pan=-0.08)
+    _place(buf, 0.08, glide(1.1, hz(67), hz(72), attack_s=0.55, decay_rate=0.8) * 0.048, pan=0.12)
+
+    # Warm air: slow, dark and soft — a breath of room tone, never a sweep.
+    _place(buf, 0.0, swelled_noise(1.55, 210, 1250, seed=131, peak_at=0.36, tilt=-0.6) * 0.15, pan=0.0)
+
+    # Three mellow glass-bell tones (C major add9) with a soft 28 ms onset.
+    bells = [(0.34, 79, 0.22, -0.2), (0.64, 86, 0.16, 0.22), (1.0, 84, 0.12, -0.08)]
+    for start, midi, amp, pan in bells:
+        _place(
+            buf,
+            start,
+            tone(1.3, hz(midi), decay_rate=3.3, attack_s=0.028, partials=((1.0, 1.0), (2.0, 0.18), (3.0, 0.04))) * amp,
+            pan=pan,
+        )
+        _place(buf, start, tone(0.75, hz(midi + 12), decay_rate=6.0, attack_s=0.03) * amp * 0.14, pan=-pan * 0.6)
+
+    # A trace of high shimmer in the tail (very quiet, diffuse).
+    _place(buf, 0.52, swelled_noise(1.55, 4600, 8600, seed=132, peak_at=0.24, tilt=-0.14) * 0.042, pan=0.06)
+
+    buf = echoes(buf, 0.24, 0.3, 0.13)
+    return shape(buf, 0.07, 0.72, 0.5)
+
+
 def build_photo_arrive() -> np.ndarray:
     """A soft vintage shutter and a print sliding into place."""
     buf = pan_buf(0.68)
@@ -569,6 +624,7 @@ SFX_BUILDERS = {
     "page-turn-back.wav": build_page_turn_back,
     "chapter-transition.wav": build_chapter_transition,
     "stage-whoosh.wav": build_stage_whoosh,
+    "fireworks-to-story.wav": build_fireworks_to_story,
     "photo-arrive.wav": build_photo_arrive,
     "book-open.wav": build_book_open,
     "vinyl-open.wav": build_vinyl_open,

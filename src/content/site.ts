@@ -1,6 +1,7 @@
 export type StageId =
   | 'opening'
   | 'garden'
+  | 'fireworks'
   | 'story'
   | 'birthday'
   | 'before-after'
@@ -15,6 +16,9 @@ export interface StageDef {
   navLabel: string;
   /** Document title while this stage is active. */
   title: string;
+  /** Set to false for cinematic interstitials that are routable but do not
+   *  alter the existing journey navigation. */
+  inNav?: boolean;
 }
 
 export const STAGES: StageDef[] = [
@@ -29,6 +33,13 @@ export const STAGES: StageDef[] = [
     label: 'The Garden',
     navLabel: 'Garden',
     title: 'Supriya · The Garden',
+  },
+  {
+    id: 'fireworks',
+    label: 'Fireworks Photo Reveal',
+    navLabel: 'Fireworks',
+    title: 'Fireworks · For Sup',
+    inNav: false,
   },
   {
     id: 'story',
@@ -69,6 +80,10 @@ export const STAGES: StageDef[] = [
 ];
 
 export const STAGE_IDS = STAGES.map((stage) => stage.id);
+
+/** Stages shown in the journey dock and mobile menu (unchanged from before
+ *  the fireworks interstitial was added). */
+export const NAV_STAGES: StageDef[] = STAGES.filter((stage) => stage.inNav !== false);
 
 export function isStageId(value: string): value is StageId {
   return (STAGE_IDS as string[]).includes(value);

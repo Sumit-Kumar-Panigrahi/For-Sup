@@ -65,9 +65,12 @@ interface StorySectionProps {
   /** Called when Next is pressed on Chapter 7: stops narration, plays the
    *  cinematic transition and opens the birthday page with its music. */
   onEnterBirthday: () => void;
+  /** True only when arriving from the Fireworks Photo Reveal, whose soft
+   *  bloom is already the single transition cue for this arrival. */
+  suppressArrivalCue?: boolean;
 }
 
-export function StorySection({ onEnterBirthday }: StorySectionProps) {
+export function StorySection({ onEnterBirthday, suppressArrivalCue = false }: StorySectionProps) {
   const reduced = usePrefersReducedMotion();
   const [[activeIndex, direction], setActive] = useState<[number, number]>([0, 1]);
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
@@ -78,10 +81,12 @@ export function StorySection({ onEnterBirthday }: StorySectionProps) {
   const audio = useFixedVoiceAudio(chapter.audioSrc, { volume: 0.9 });
 
   // Soft camera/paper sound as the first photograph settles into place.
+  // Skipped on the Fireworks arrival path so only one cue plays.
   useEffect(() => {
+    if (suppressArrivalCue) return undefined;
     const timer = window.setTimeout(() => playSfx('photoArrive'), 760);
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [suppressArrivalCue]);
 
   // Warm the birthday tune while the visitor is reading the final chapter so
   // the Chapter 7 → Next click can start it instantly.

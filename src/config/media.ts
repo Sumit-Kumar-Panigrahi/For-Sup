@@ -44,6 +44,12 @@ export const MEDIA = {
     beforeAfter: {
       childhood: asset('photos/before-after/childhood.jpg'),
     },
+    /** The original supplied photograph for the Fireworks Photo Reveal.
+     *  The same file is the input of scripts/generate-fireworks-photo.py and
+     *  the graceful non-WebGL fallback. */
+    fireworks: {
+      photo: asset('photos/fireworks/photo.jpg'),
+    },
     collection: {
       poetry: asset('placeholders/dashboard-poetry.svg'),
       song: asset('placeholders/dashboard-song.svg'),
@@ -62,6 +68,12 @@ export const MEDIA = {
         asset('placeholders/codextech-07.svg'),
       ],
     },
+  },
+
+  /** Offline-preprocessed particle data for the Fireworks Photo Reveal.
+   *  Regenerate with `npm run media:fireworks` after replacing the photograph. */
+  fireworks: {
+    particles: asset('fireworks/photo-particles.json'),
   },
 
   videos: {
@@ -115,6 +127,8 @@ export const MEDIA = {
       pageBack: asset('audio/sfx/page-turn-back.wav'),
       chapterTransition: asset('audio/sfx/chapter-transition.wav'),
       stageWhoosh: asset('audio/sfx/stage-whoosh.wav'),
+      /** One soft warm bloom for Fireworks → Story (replaces the whoosh cue on that path only). */
+      fireworksToStory: asset('audio/sfx/fireworks-to-story.wav'),
       photoArrive: asset('audio/sfx/photo-arrive.wav'),
       bookOpen: asset('audio/sfx/book-open.wav'),
       vinylOpen: asset('audio/sfx/vinyl-open.wav'),

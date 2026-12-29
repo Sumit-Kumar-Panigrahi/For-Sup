@@ -26,6 +26,14 @@
   z-index: 25;
 }
 
+/* Garden → Fireworks crossfade: the live garden stays mounted, fades out
+   beneath the incoming night sky and then unmounts cleanly. */
+.garden-stage.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 1.15s cubic-bezier(0.33, 0, 0.2, 1);
+}
+
 .garden-canvas-wrap {
   position: absolute;
   inset: 0;
