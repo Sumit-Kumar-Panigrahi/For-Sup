@@ -108,7 +108,9 @@ export function StorySection({ onEnterBirthday, suppressArrivalCue = false }: St
     });
     return () => {
       preloads.forEach((el) => {
-        el.src = '';
+        el.pause();
+        el.removeAttribute('src');
+        el.load();
       });
     };
   }, [activeIndex]);

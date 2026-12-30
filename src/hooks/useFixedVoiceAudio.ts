@@ -31,6 +31,20 @@ export interface FixedVoiceAudioOptions {
   volume?: number;
 }
 
+const AUTO_RETRY_LIMIT = 2;
+const AUTO_RETRY_DELAY_MS = 350;
+
+/**
+ * Append a small retry key so a transient network error or a cached failed
+ * response (e.g. an aborted request) is not reused by the browser's media
+ * cache when reloading the same file.
+ */
+function withRetryKey(source: string, key: string): string {
+  if (source.startsWith('blob:') || source.startsWith('data:')) return source;
+  const separator = source.includes('?') ? '&' : '?';
+  return `${source}${separator}playbackRetry=${key}`;
+}
+
 /**
  * Fixed-source audio hook.
  *
@@ -87,9 +101,13 @@ export function useFixedVoiceAudio(
     audio.loop = loopRef.current;
     audio.volume = volumeRef.current;
     audio.muted = mutedRef.current;
-    audio.src = src;
+    // A manual "Try again" (reloadToken) also bypasses any cached failure.
+    audio.src = reloadToken > 0 ? withRetryKey(src, `manual-${reloadToken}`) : src;
     audioRef.current = audio;
     registerMedia(audio);
+
+    let automaticRetries = 0;
+    let retryTimer: number | undefined;
 
     const handleLoadedMetadata = () => {
       setIsLoaded(true);
@@ -100,6 +118,7 @@ export function useFixedVoiceAudio(
     const handleCanPlay = () => {
       setIsLoaded(true);
       setIsLoading(false);
+      setIsMissing(false);
     };
     const handleTimeUpdate = () => setCurrentTime(audio.currentTime);
     const handleDurationChange = () => {
@@ -114,6 +133,22 @@ export function useFixedVoiceAudio(
       if (!audio.loop) setCurrentTime(audio.duration || 0);
     };
     const handleError = () => {
+      // Recover from a transient network failure, an aborted range request or
+      // a poisoned cache entry before reporting the narration as unavailable.
+      if (automaticRetries < AUTO_RETRY_LIMIT) {
+        automaticRetries += 1;
+        setIsLoaded(false);
+        setIsLoading(true);
+        setIsMissing(false);
+        setIsPlaying(false);
+        setDuration(0);
+        retryTimer = window.setTimeout(() => {
+          retryTimer = undefined;
+          audio.src = withRetryKey(src, `auto-${automaticRetries}`);
+          audio.load();
+        }, AUTO_RETRY_DELAY_MS * automaticRetries);
+        return;
+      }
       setIsMissing(true);
       setIsLoaded(false);
       setIsLoading(false);
@@ -133,6 +168,7 @@ export function useFixedVoiceAudio(
     if (audio.readyState >= 1) handleLoadedMetadata();
 
     return () => {
+      if (retryTimer !== undefined) window.clearTimeout(retryTimer);
       audio.pause();
       audio.removeEventListener('loadedmetadata', handleLoadedMetadata);
       audio.removeEventListener('canplay', handleCanPlay);

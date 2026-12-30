@@ -68,16 +68,29 @@ export function AudioControlBar({
         aria-label={label}
         className={cx(
           surfaceClass,
-          'flex items-start gap-3 px-4 py-4 text-sm text-plum-500',
+          'px-4 py-4 text-sm text-plum-500',
           compact && 'audio-bar--compact',
           className
         )}
       >
-        <FileAudio aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-rosegold-500" />
-        <p>
-          <span className="block font-semibold text-plum-700">Audio unavailable</span>
-          {missingMessage ?? 'The audio file could not be loaded.'}
-        </p>
+        <div className="flex items-start gap-3">
+          <FileAudio aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-rosegold-500" />
+          <div>
+            <p>
+              <span className="block font-semibold text-plum-700">Audio unavailable</span>
+              {missingMessage ?? 'The audio file could not be loaded.'}
+            </p>
+            <button
+              type="button"
+              onClick={state.retry}
+              aria-label={`Retry loading ${label}`}
+              className="audio-chip-btn mt-2.5"
+            >
+              <RotateCcw aria-hidden="true" className="h-3.5 w-3.5" />
+              <span>Try again</span>
+            </button>
+          </div>
+        </div>
       </div>
     );
   }

@@ -23,37 +23,37 @@
     {
       "id": "chapter-03",
       "file": "public/media/audio/narration/chapter-03.mp3",
-      "sizeBytes": 344304,
-      "paragraphCount": 10,
-      "charCount": 570
+      "sizeBytes": 295056,
+      "paragraphCount": 8,
+      "charCount": 467
     },
     {
       "id": "chapter-04",
       "file": "public/media/audio/narration/chapter-04.mp3",
-      "sizeBytes": 359280,
-      "paragraphCount": 11,
-      "charCount": 590
+      "sizeBytes": 347472,
+      "paragraphCount": 10,
+      "charCount": 577
     },
     {
       "id": "chapter-05",
       "file": "public/media/audio/narration/chapter-05.mp3",
-      "sizeBytes": 346032,
-      "paragraphCount": 11,
-      "charCount": 571
+      "sizeBytes": 333792,
+      "paragraphCount": 9,
+      "charCount": 558
     },
     {
       "id": "chapter-06",
       "file": "public/media/audio/narration/chapter-06.mp3",
-      "sizeBytes": 231552,
+      "sizeBytes": 307152,
       "paragraphCount": 7,
-      "charCount": 359
+      "charCount": 508
     },
     {
       "id": "chapter-07",
       "file": "public/media/audio/narration/chapter-07.mp3",
-      "sizeBytes": 114192,
-      "paragraphCount": 4,
-      "charCount": 172
+      "sizeBytes": 209520,
+      "paragraphCount": 7,
+      "charCount": 333
     }
   ]
 }

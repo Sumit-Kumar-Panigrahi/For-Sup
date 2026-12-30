@@ -13,11 +13,13 @@ narrated (not the chapter titles), matching the original narration brief.
 Requirements:
     pip install edge-tts
 Run from the project root:
-    python scripts/generate-narration.py
+    python scripts/generate-narration.py                            # all seven
+    python scripts/generate-narration.py chapter-03 chapter-04      # selected only
 """
 
 from __future__ import annotations
 
+import argparse
 import asyncio
 import json
 import re
@@ -90,22 +92,49 @@ def build_script(chapter: Chapter) -> str:
 async def generate_chapter(chapter: Chapter) -> dict[str, object]:
     text = build_script(chapter)
     out_path = OUT_DIR / f"{chapter['id']}.mp3"
+    tmp_path = out_path.with_name(f"{out_path.name}.tmp")
+    max_attempts = 5
 
-    communicate = edge_tts.Communicate(
-        text=text,
-        voice=VOICE_ID,
-        rate=RATE,
-        pitch=PITCH,
-    )
-    await communicate.save(str(out_path))
+    for attempt in range(1, max_attempts + 1):
+        communicate = edge_tts.Communicate(
+            text=text,
+            voice=VOICE_ID,
+            rate=RATE,
+            pitch=PITCH,
+        )
+        try:
+            await communicate.save(str(tmp_path))
+            if tmp_path.stat().st_size == 0:
+                raise RuntimeError(f"No audio data generated for {chapter['id']}")
+            tmp_path.replace(out_path)
+            break
+        except edge_tts.exceptions.NoAudioReceived:
+            if attempt == max_attempts:
+                raise
+            print(f"  No audio received (attempt {attempt}/{max_attempts}); retrying...")
+            await asyncio.sleep(2**attempt)
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
 
     return {
         "id": chapter["id"],
         "file": str(out_path.relative_to(ROOT)).replace("\\", "/"),
-        "sizeBytes": out_path.stat().st_size if out_path.exists() else 0,
+        "sizeBytes": out_path.stat().st_size,
         "paragraphCount": len(chapter["paragraphs"]),
         "charCount": len(text),
     }
+
+
+def parse_selected_chapters() -> list[str]:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "chapters",
+        nargs="*",
+        metavar="chapter-XX",
+        help="Optional chapter ids to regenerate (defaults to all seven).",
+    )
+    return parser.parse_args().chapters
 
 
 async def main() -> None:
@@ -115,14 +144,36 @@ async def main() -> None:
     if len(chapters) != 7:
         raise RuntimeError(f"Expected 7 chapters, found {len(chapters)}")
 
+    requested = parse_selected_chapters()
+    known_ids = {chapter["id"] for chapter in chapters}
+    unknown = [chapter_id for chapter_id in requested if chapter_id not in known_ids]
+    if unknown:
+        raise SystemExit(f"Unknown chapter id(s): {', '.join(unknown)}")
+    selected_ids = set(requested) if requested else known_ids
+
+    manifest_path = OUT_DIR / "narration-manifest.json"
+    existing_by_id: dict[str, dict[str, object]] = {}
+    if requested and manifest_path.exists():
+        existing_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        existing_by_id = {
+            str(item["id"]): item for item in existing_manifest.get("chapters", [])
+        }
+
     print(f"Voice: {VOICE_ID}  rate: {RATE}  pitch: {PITCH}")
-    results: list[dict[str, object]] = []
+    results_by_id: dict[str, dict[str, object]] = dict(existing_by_id)
     for chapter in chapters:
+        if chapter["id"] not in selected_ids:
+            if chapter["id"] not in existing_by_id:
+                raise RuntimeError(f"Missing existing manifest entry for {chapter['id']}")
+            print(f"Keeping {chapter['id']}.mp3 unchanged.")
+            continue
         print(f"Generating {chapter['id']}.mp3 ({len(chapter['paragraphs'])} paragraphs)...")
         info = await generate_chapter(chapter)
         print(f"  {info['file']} — {info['sizeBytes']:,} bytes")
-        results.append(info)
+        results_by_id[chapter["id"]] = info
+        await asyncio.sleep(1.5)
 
+    results = [results_by_id[chapter["id"]] for chapter in chapters]
     manifest = {
         "provider": "Microsoft Edge Neural TTS (edge-tts)",
         "voiceId": VOICE_ID,
@@ -132,7 +183,6 @@ async def main() -> None:
         "pitch": PITCH,
         "chapters": results,
     }
-    manifest_path = OUT_DIR / "narration-manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"Manifest written to {manifest_path.relative_to(ROOT)}")
 

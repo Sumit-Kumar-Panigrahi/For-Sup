@@ -71,10 +71,10 @@ export function ClosingSection({ onReplay, onBackToCollection }: ClosingSectionP
         transition={{ duration: reduced ? 0 : 1.1, ease: 'easeOut' }}
         className="relative max-w-2xl"
       >
-        <p className="eyebrow flex items-center justify-center gap-3 text-wine">
-          <span aria-hidden="true" className="h-px w-7 bg-wine/40" />
-          The End · 18 January 2007
-          <span aria-hidden="true" className="h-px w-7 bg-wine/40" />
+        <p className="eyebrow flex items-center justify-center gap-2 text-wine min-[380px]:gap-2.5 sm:gap-3">
+          <span aria-hidden="true" className="h-px w-3 shrink-0 bg-wine/40 min-[380px]:w-5 sm:w-7" />
+          THE FINAL PAGE · 18 JANUARY 2027
+          <span aria-hidden="true" className="h-px w-3 shrink-0 bg-wine/40 min-[380px]:w-5 sm:w-7" />
         </p>
         <h2
           id="closing-title"
@@ -91,7 +91,9 @@ export function ClosingSection({ onReplay, onBackToCollection }: ClosingSectionP
           <span className="h-1.5 w-1.5 rotate-45 bg-dusty" />
           <span className="h-px w-14 bg-gradient-to-l from-transparent to-wine/45" />
         </div>
-        <p className="hand-note mt-5 text-[1.7rem] sm:text-[1.9rem]">until next time</p>
+        <p className="hand-note mx-auto mt-5 max-w-xl text-balance text-[clamp(1.45rem,4.2vw,1.9rem)] leading-[1.35]">
+          May your days always be as beautiful as you are. Keep smiling, keep shining, and keep being the wonderful person you are.
+        </p>
 
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button
